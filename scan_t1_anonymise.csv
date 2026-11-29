@@ -1,0 +1,34 @@
+﻿ID,VULNERABILITES / POTENTIELLES VULN
+C1,KB5074109 – Windows 11 / Windows 2025 Security Update (Jan 2026) manquant
+C2,Microsoft Edge (Chromium) < 144.0.3719.115 (CVE-2026-1861)
+C3,Kaspersky Endpoint Security Detection and Status
+C4,Netscape Browser Unsupported Version Detection
+C5,Microsoft Silverlight SEoL
+C6,MSXML / XML Core Services Unsupported
+C7,Microsoft Office Unsupported Version Detection
+C8,Microsoft Office Unsupported Channel Version
+C9,X11 Server Unauthenticated Access
+C10,SecureCRT < 8.7.2 Memory Corruption
+C11,Microsoft .NET Core SEoL
+H1,WinVerifyTrust Signature Validation CVE-2013-3900 Mitigation (EnableCertPaddingCheck)
+H2,Security Updates for Microsoft Word Products C2R (January 2026)
+H3,Security Updates for Microsoft Excel Products C2R (January 2026)
+H4,Security Updates for Microsoft Office Products C2R (January 2026)
+H5,EasyMail SMTP Object ActiveX Control Multiple Buffer Overflows
+H6,Mozilla Firefox < 147.0.2
+H7,Windows Defender Antimalware/Antivirus Signature Definition Check
+H8,Microsoft Windows Update Reboot Required
+H9,VLC < 3.0.22 Multiple Vulnerabilities
+M1,Microsoft Windows Unquoted Service Path Enumeration
+M2,PCI DSS Compliance : Security End of Life Software
+M3,Cisco Secure Client Software DoS – CVE-2023-20241
+M4,Cisco Secure Client Software DoS – CVE-2023-20240
+M5,Foxit PDF Reader < 2025.2.1
+M6,SSL Certificate Cannot Be Trusted
+M7,SSL Self-Signed Certificate
+M8,TLS Version 1.0 Protocol Detection
+M9,TLS Version 1.1 Deprecated Protocol
+M10,SSL Medium Strength Cipher Suites Supported (SWEET32)
+M11,SSL RC4 Cipher Suites Supported (Bar Mitzvah)
+M12,Untrusted Microsoft Office Macro Execution Enabled
+M13,Microsoft Office Trust Access to VBA Project Model Enabled

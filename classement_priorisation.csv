@@ -1,0 +1,100 @@
+﻿rang,Name,Risk,nb_occurrences,proba_ouverte,score_global
+1,Kaspersky Endpoint Security – État de détection et de p,Critical,4,0.86,0.86
+2,Microsoft Windows Search Remote Code Execution Vulnerab,Critical,1,0.81,0.81
+3,Node.js 22.x < 22.23.0 / 24.x < 24.17.0 / 26.x < 26.3.1,Critical,1,0.81,0.81
+4,Pilote ODBC Microsoft SQL Server – Mises à jour de sécu,Critical,4,0.74,0.74
+5,PostgreSQL 14.x < 14.23 / 15.x < 15.18 / 16.x < 16.14 /,Critical,1,0.74,0.74
+6,Microsoft MSXML / XML Core Services – Version non suppo,Critical,1,0.7,0.7
+7,WinVerifyTrust – Mitigation CVE-2013-3900,High,25,0.95,0.63
+8,Security Update for Microsoft Visual Studio Code (July ,Critical,1,0.63,0.63
+9,Microsoft SharePoint Server 2019 – Mises à jour de juil,Critical,1,0.59,0.59
+10,Google Chrome < 150.0.7871.128 : vulnérabilités multipl,Critical,1,0.59,0.59
+11,Partages SMB Windows – Accès non privilégié,High,2,0.84,0.56
+12,Mises à jour de sécurité Microsoft SQL Server (juillet ,High,4,0.78,0.52
+13,Wireshark 4.6.x < 4.6.5 – Vulnérabilités multiples,High,1,0.77,0.51
+14,Services Windows – Permissions insuffisantes sur les ex,High,1,0.71,0.48
+15,Microsoft SQL Server OLE DB Driver – Mise à jour de jui,Critical,3,0.48,0.48
+16,RARLAB WinRAR < 7.23 – Débordement de tampon,High,4,0.72,0.48
+17,KB5099535: Windows 10 Version 1607 / Windows Server 201,Critical,5,0.47,0.47
+18,Apache 2.4.x < 2.4.68 Multiple Vulnerabilities,High,4,0.68,0.45
+19,Windows Update – Redémarrage requis,High,1,0.66,0.44
+20,Node.js 14.x < 14.21.3 / 16.x < 16.19.1 / 18.x < 18.14.,High,1,0.66,0.44
+21,Adobe Reader < 26.001.21662 Multiple Vulnerabilities (A,High,3,0.64,0.43
+22,KB5099538 : mise à jour de sécurité Windows 10 version ,Critical,20,0.43,0.43
+23,EasyMail SMTP Object ActiveX – Débordements de tampon m,High,1,0.65,0.43
+24,Google Chrome < 150.0.7871.128 Multiple Vulnerabilities,Critical,12,0.42,0.42
+25,Foxit PDF Reader < 2026.1.2 Multiple Vulnerabilities,High,1,0.58,0.39
+26,Microsoft XML Parser (MSXML) / XML Core Services non pr,Critical,3,0.38,0.38
+27,Atténuation WinVerifyTrust CVE-2013-3900 (EnableCertPad,High,17,0.56,0.38
+28,Microsoft Silverlight en fin de support,Critical,1,0.36,0.36
+29,Signature SMB non requise,Medium,7,0.98,0.33
+30,Windows – Configuration des protections contre l’exécut,Medium,10,0.93,0.31
+31,VMware Tools 10.x / 11.x / 12.x < 12.1.5 – Déni de serv,Medium,3,0.89,0.3
+32,Notepad++ < 8.9.7 : vulnérabilités multiples,Medium,2,0.81,0.27
+33,Divulgation d'informations Windows 10 / Server 2016 (CV,Medium,5,0.81,0.27
+34,VMware Tools 11.x / 12.x < 12.5.4 / 13.x < 13.0.5 – Vul,Medium,2,0.68,0.23
+35,KB4023307 : mise à jour de sécurité Uniscribe pour Silv,High,1,0.33,0.22
+36,Windows Update : redémarrage requis,High,2,0.33,0.22
+37,Logiciel en fin de support – Non-conformité PCI DSS,Medium,2,0.65,0.22
+38,Windows : chemin de service non entouré de guillemets,Medium,8,0.59,0.2
+39,Microsoft Edge (Chromium) < 150.0.4078.83 Multiple Vuln,Medium,1,0.56,0.19
+40,Mise à jour de sécurité Microsoft Visual Studio Code (j,Critical,2,0.19,0.19
+41,Apache Log4j en fin de support (<= 1.x),Critical,15,0.19,0.19
+42,Security Updates for Microsoft Word Products (July 2026,High,2,0.25,0.17
+43,Security Updates for Microsoft Excel Products (July 202,High,2,0.25,0.17
+44,Security Updates for Microsoft Office Products (July 20,High,2,0.25,0.17
+45,Security Updates for Microsoft .NET Framework (May 2026,Medium,5,0.47,0.16
+46,Windows Defender : signatures antivirus obsolètes,High,3,0.23,0.15
+47,Partages SMB Windows : accès non privilégié,High,1,0.19,0.13
+48,PCI DSS : logiciel en fin de vie (EOL),Medium,17,0.39,0.13
+49,Microsoft Defender – Mise à jour de sécurité d’avril 20,Medium,1,0.38,0.13
+50,Microsoft Office : version non prise en charge,Critical,13,0.12,0.12
+51,Security Updates for Outlook (July 2025),Medium,2,0.36,0.12
+52,Apache Log4j 2.12.0 < 2.25.4 : contournement de vérific,Medium,2,0.36,0.12
+53,Google Chrome < 150.0.7871.114 : vulnérabilités multipl,Critical,15,0.12,0.12
+54,Notepad++ 8.9.6.2 < 8.9.6.4 : condition de concurrence ,Medium,1,0.34,0.11
+55,Kaspersky Endpoint Security : détection et état,Critical,2,0.11,0.11
+56,VanDyke SecureCRT < 8.7.2 : corruption de mémoire,Critical,1,0.1,0.1
+57,Certificat SSL non approuvé,Medium,1,0.24,0.08
+58,Certificat SSL auto-signé,Medium,1,0.24,0.08
+59,Mises à jour de sécurité Microsoft PowerPoint C2R (avri,High,10,0.1,0.07
+60,KB5094127 : mise à jour de sécurité Windows 10 21H2/22H,Critical,1,0.07,0.07
+61,KB5094126 : mise à jour de sécurité Windows 11 24H2/25H,Critical,31,0.07,0.07
+62,Mozilla Firefox < 152.0.4,Critical,15,0.07,0.07
+63,Microsoft Edge (Chromium) < 150.0.4078.48 (CVE-2026-579,High,3,0.11,0.07
+64,Mise à jour de sécurité Microsoft ASP.NET Core (juin 20,High,16,0.08,0.06
+65,Microsoft Office : version de canal non prise en charge,Critical,11,0.06,0.06
+66,RARLAB WinRAR < 7.23 : dépassement de tampon heap (CVE-,High,28,0.08,0.06
+67,Cisco Secure Client : déni de service (cisco-sa-accsc-d,Medium,2,0.17,0.06
+68,Oracle Java SE : vulnérabilités multiples (CPU avril 20,High,2,0.07,0.05
+69,7-Zip >= 9.34 < 26.01 : lecture hors limites WIM / Ar S,High,3,0.07,0.05
+70,Apache Log4j 1.x : vulnérabilités multiples,High,15,0.08,0.05
+71,KB5093998 : mise à jour de sécurité Windows 11 23H2 (ju,Critical,2,0.05,0.05
+72,Mises à jour de sécurité Microsoft Access C2R (décembre,High,2,0.08,0.05
+73,Microsoft 365 Copilot < 19.2604.43111.0 : usurpation (C,Medium,3,0.15,0.05
+74,<,High,1,0.08,0.05
+75,Microsoft Teams < 1.6.0.18681 : exécution de code à dis,Critical,1,0.04,0.04
+76,Mobatek MobaXterm < 22.2 (CVE-2022-38336),High,1,0.06,0.04
+77,Mises à jour de sécurité Microsoft Visio C2R (octobre 2,High,1,0.06,0.04
+78,Windows Subsystem for Linux (WSL2) < 2.6.2 : exécution ,Critical,3,0.04,0.04
+79,Mises à jour de sécurité Microsoft OneNote C2R (avril 2,High,1,0.06,0.04
+80,Foxit PDF Reader < 2026.1.2 : vulnérabilités multiples,High,4,0.06,0.04
+81,Microsoft Office : mode protégé désactivé,Medium,1,0.12,0.04
+82,Node.js 22.x < 22.23.0 / 24.x < 24.17.0 / 26.x < 26.3.1,Critical,2,0.03,0.03
+83,Adobe Reader < 26.001.21662 : vulnérabilités multiples ,High,2,0.04,0.03
+84,Apache Log4j 1.2 JMSAppender : exécution de code à dist,Medium,13,0.09,0.03
+85,Mise à jour de sécurité SysInternals Sysmon (mai 2023),Medium,15,0.09,0.03
+86,Mise à jour de sécurité Microsoft .NET Core (juin 2026),Medium,16,0.09,0.03
+87,Mises à jour de sécurité Microsoft .NET Framework (mai ,Medium,18,0.1,0.03
+88,Mises à jour de sécurité Microsoft SQL Server (mai 2026,High,2,0.04,0.03
+89,Mises à jour de sécurité Outlook (février 2026),High,4,0.04,0.03
+90,Mises à jour de sécurité Microsoft Excel C2R (juin 2026,High,10,0.03,0.02
+91,"VMware Workstation 17.x, 25H2 < 25H2u1 : vulnérabilités",Medium,2,0.05,0.02
+92,JetBrains PyCharm < 2025.3.4 : XSS stockée,Medium,1,0.06,0.02
+93,Mises à jour de sécurité Microsoft Office C2R (juin 202,High,10,0.03,0.02
+94,EasyMail SMTP Object ActiveX : dépassements de tampon m,High,1,0.02,0.02
+95,Docker Desktop < 4.76.0 : panique de la VM par récursio,Medium,4,0.05,0.02
+96,Mises à jour de sécurité Microsoft Word C2R (juin 2026),High,10,0.03,0.02
+97,Notepad++ < 8.9.6.1 : vulnérabilités multiples,Medium,29,0.07,0.02
+98,Module Node.js node-tar < 7.5.11 : écrasement arbitrair,Medium,3,0.04,0.01
+99,Wireshark 4.6.x < 4.6.5 : vulnérabilités multiples,High,3,0.01,0.01
