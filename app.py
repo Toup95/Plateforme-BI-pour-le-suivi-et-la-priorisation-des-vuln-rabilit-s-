@@ -1,57 +1,240 @@
-import streamlit as st
+import hashlib
+import hmac
+import html
+
 import pandas as pd
 import plotly.express as px
+import streamlit as st
 
-st.set_page_config(page_title="Gestion des vulnérabilités", layout="wide")
-st.title("Plateforme décisionnelle de gestion des vulnérabilités")
+st.set_page_config(page_title="Priorisation des vulnérabilités", page_icon="🛡️", layout="wide", initial_sidebar_state="collapsed")
 
-# ---------- Données du scan ----------
-df = pd.read_csv("scan_t1_anonymise.csv")
-df = df.dropna(subset=["VULNERABILITES / POTENTIELLES VULN"])
+ORDRE = ["Critique", "Haut", "Moyen", "Faible"]
+COULEURS = {"Critique": "#f5365c", "Haut": "#fb6340", "Moyen": "#ffd600", "Faible": "#2dce89"}
+COUL_RISK = {"Critical": "#f5365c", "High": "#fb6340", "Medium": "#ffd600"}
+TOUS = ("Direction", "RSSI", "Analyste")
+PAGES = {
+    "Accueil": TOUS,
+    "Tableau de bord": TOUS,
+    "Priorisation (ML)": TOUS,
+    "Détail des vulnérabilités": ("RSSI", "Analyste"),
+    "À propos": TOUS,
+}
+ICONES = {"Accueil": "🏠", "Tableau de bord": "📊", "Priorisation (ML)": "🎯",
+          "Détail des vulnérabilités": "📋", "À propos": "ℹ️"}
+LABELS = {"Accueil": "Accueil", "Tableau de bord": "Tableau de bord", "Priorisation (ML)": "Priorisation",
+          "Détail des vulnérabilités": "Détail", "À propos": "À propos"}
+DEGRADES = ["linear-gradient(87deg,#5e72e4,#825ee4)", "linear-gradient(87deg,#f5365c,#f56036)",
+            "linear-gradient(87deg,#11cdef,#1171ef)", "linear-gradient(87deg,#172b4d,#1a174d)"]
 
-niveaux = {"C": "Critique", "H": "Haut", "M": "Moyen"}
-df["severity"] = df["ID"].astype(str).str[0].map(niveaux).fillna("Faible")
-ordre = ["Critique", "Haut", "Moyen", "Faible"]
-couleurs = {"Critique": "#C00000", "Haut": "#ED7D31", "Moyen": "#FFC000", "Faible": "#70AD47"}
+CSS = """
+<style>
+.stApp{background:#f4f5f7}
+[data-testid="stHeader"]{background:transparent}
+.block-container{padding-top:2rem}
+.st-key-navbar{background:#fff;border-radius:.5rem;padding:.4rem .8rem;margin-bottom:1rem;
+  box-shadow:0 0 2rem rgba(136,152,170,.15)}
+.st-key-navbar button{width:100%;border:0;background:transparent;color:#525f7f;font-weight:600;
+  box-shadow:none;white-space:nowrap}
+.st-key-navbar button[kind="primary"],.st-key-navbar [data-testid="stBaseButton-primary"]
+  {background:#f6f9fc;color:#5e72e4}
+[data-testid="stVerticalBlockBorderWrapper"]{background:#fff;border:0;border-radius:.5rem;
+  box-shadow:0 0 2rem rgba(136,152,170,.15)}
+.kpi{border-radius:.5rem;padding:1.1rem 1.3rem;color:#fff;box-shadow:0 4px 6px rgba(50,50,93,.11)}
+.kpi small{opacity:.85;text-transform:uppercase;font-size:.7rem;letter-spacing:.08em}
+.kpi h2{margin:.2rem 0 0;color:#fff;font-size:2rem}
+.barre{height:6px;border-radius:3px;background:#e9ecef}.barre>div{height:100%;border-radius:3px}
+.logo{font-weight:700;color:#32325d;font-size:1.05rem;padding:.5rem .2rem}
+.titre{color:#32325d;font-weight:700;margin:0 0 1rem}
+</style>
+"""
 
-tab1, tab2 = st.tabs(["Vue d'ensemble", "Priorisation (Machine Learning)"])
 
-# ---------- Onglet 1 ----------
-with tab1:
-    st.subheader("Indicateurs")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total", len(df))
-    c2.metric("Critiques", int((df["severity"] == "Critique").sum()))
-    c3.metric("Hautes", int((df["severity"] == "Haut").sum()))
-    c4.metric("Moyennes", int((df["severity"] == "Moyen").sum()))
+# ---------- Authentification ----------
+def hacher(mdp, sel):
+    return hashlib.pbkdf2_hmac("sha256", mdp.encode(), bytes.fromhex(sel), 200_000).hex()
 
-    st.subheader("Répartition des vulnérabilités par sévérité")
-    comptage = df.groupby("severity").size().reset_index(name="count")
-    fig = px.bar(comptage, x="severity", y="count", color="severity",
-                 category_orders={"severity": ordre}, color_discrete_map=couleurs)
-    st.plotly_chart(fig, use_container_width=True)
 
-    st.subheader("Liste des vulnérabilités")
-    tableau = pd.DataFrame({
-        "Référence": df["ID"],
-        "Vulnérabilité": df["VULNERABILITES / POTENTIELLES VULN"],
-        "Gravité": df["severity"],
-    })
-    st.dataframe(tableau, use_container_width=True)
-
-# ---------- Onglet 2 ----------
-with tab2:
-    st.subheader("Vulnérabilités à traiter en priorité")
-    st.caption("Score global = probabilité qu'une vulnérabilité reste non corrigée "
-               "(Random Forest) pondérée par sa gravité Nessus. "
-               "Modèle entraîné sur le scan du T2 2026.")
+def identifiants_configures():
     try:
-        cl = pd.read_csv("classement_priorisation.csv")
-        top = cl.head(10)
-        fig2 = px.bar(top, x="score_global", y="Name", color="Risk", orientation="h",
-                      color_discrete_map={"Critical": "#C00000", "High": "#ED7D31", "Medium": "#FFC000"})
-        fig2.update_layout(yaxis=dict(autorange="reversed"), yaxis_title="")
-        st.plotly_chart(fig2, use_container_width=True)
-        st.dataframe(top, use_container_width=True)
-    except FileNotFoundError:
-        st.warning("Le fichier classement_priorisation.csv est introuvable.")
+        return "utilisateurs" in st.secrets
+    except Exception:
+        return False
+
+
+def verifier(identifiant, mdp):
+    try:
+        u = st.secrets["utilisateurs"][identifiant]
+        if hmac.compare_digest(hacher(mdp, u["sel"]), u["hash"]):
+            return {"nom": u["nom"], "role": u["role"]}
+    except Exception:
+        pass
+    return None
+
+
+def page_connexion():
+    st.title("Plateforme de gestion et de priorisation des vulnérabilités")
+    st.caption("Accès réservé aux décideurs et aux responsables habilités.")
+    if not identifiants_configures():
+        st.error("Aucun compte n'est configuré (secrets manquants).")
+        st.stop()
+    if st.session_state.get("essais", 0) >= 5:
+        st.error("Trop de tentatives. Rechargez la page pour réessayer.")
+        st.stop()
+    with st.form("connexion"):
+        identifiant = st.text_input("Identifiant")
+        mdp = st.text_input("Mot de passe", type="password")
+        envoi = st.form_submit_button("Se connecter")
+    if envoi:
+        user = verifier(identifiant.strip().lower(), mdp)
+        if user:
+            st.session_state["user"] = user
+            st.session_state["essais"] = 0
+            st.rerun()
+        st.session_state["essais"] = st.session_state.get("essais", 0) + 1
+        st.error("Identifiant ou mot de passe incorrect.")
+
+
+# ---------- Données et composants ----------
+@st.cache_data
+def charger():
+    scan = pd.read_csv("scan_t1_anonymise.csv")
+    scan.columns = ["ID", "Vulnérabilité"]
+    scan["Gravité"] = (
+        scan["ID"].astype(str).str[0].map({"C": "Critique", "H": "Haut", "M": "Moyen"}).fillna("Faible")
+    )
+    return scan, pd.read_csv("classement_priorisation.csv")
+
+
+def tracer(fig):
+    try:
+        st.plotly_chart(fig, width="stretch")
+    except TypeError:
+        st.plotly_chart(fig, use_container_width=True)
+
+
+def tableau(df):
+    try:
+        st.dataframe(df, width="stretch")
+    except TypeError:
+        st.dataframe(df, use_container_width=True)
+
+
+def kpi(titre, valeur, degrade):
+    return (f'<div class="kpi" style="background:{degrade}"><small>{titre}</small>'
+            f'<h2>{valeur}</h2></div>')
+
+
+def progression(df):
+    out = ""
+    for _, r in df.iterrows():
+        c = COUL_RISK.get(r["Risk"], "#5e72e4")
+        out += (f'<div style="margin-bottom:.8rem"><div style="display:flex;justify-content:space-between;'
+                f'font-size:.85rem;color:#525f7f"><span>{html.escape(str(r["Name"])[:40])}</span>'
+                f'<b>{r["score_global"]:.2f}</b></div><div class="barre">'
+                f'<div style="width:{r["score_global"] * 100:.0f}%;background:{c}"></div></div></div>')
+    return out
+
+
+def barres(scan, choix=ORDRE):
+    n = scan[scan["Gravité"].isin(choix)].groupby("Gravité").size().reset_index(name="Nombre")
+    fig = px.bar(n, x="Gravité", y="Nombre", color="Gravité", template="plotly_white",
+                 category_orders={"Gravité": ORDRE}, color_discrete_map=COULEURS)
+    fig.update_layout(margin=dict(l=0, r=0, t=10, b=0), showlegend=False, height=300)
+    return fig
+
+
+# ---------- Application ----------
+def application(user):
+    scan, classement = charger()
+    compte = scan["Gravité"].value_counts()
+    st.session_state.setdefault("page", "Accueil")
+
+    try:
+        nav = st.container(key="navbar")
+    except TypeError:
+        nav = st.container()
+    with nav:
+        dispo = [p for p in PAGES if user["role"] in PAGES[p]]
+        cols = st.columns([1.5] + [1] * len(dispo) + [1])
+        cols[0].markdown('<div class="logo">🛡️ Priorisation</div>', unsafe_allow_html=True)
+        for col, p in zip(cols[1:], dispo):
+            actif = st.session_state["page"] == p
+            if col.button(f"{ICONES[p]} {LABELS[p]}", key=f"m_{p}", type="primary" if actif else "secondary"):
+                st.session_state["page"] = p
+                st.rerun()
+        if cols[-1].button("🚪 Quitter", key="deconnexion"):
+            st.session_state.clear()
+            st.rerun()
+    page = st.session_state["page"]
+    st.caption(f"Connecté : {user['nom']} ({user['role']})")
+
+    st.markdown(f'<h3 class="titre">{page}</h3>', unsafe_allow_html=True)
+
+    if page == "Accueil":
+        valeurs = [("Total des vulnérabilités", len(scan))] + [
+            (g + "s", int(compte.get(g, 0))) for g in ["Critique", "Haut", "Moyen"]]
+        for col, (t, v), d in zip(st.columns(4), valeurs, DEGRADES):
+            col.markdown(kpi(t, v, d), unsafe_allow_html=True)
+        st.write("")
+        g, d = st.columns([2, 1])
+        with g.container(border=True):
+            st.markdown("**Répartition par gravité**")
+            tracer(barres(scan))
+        with d.container(border=True):
+            st.markdown("**Priorités du modèle (top 5)**")
+            st.markdown(progression(classement.head(5)), unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown("**Dernières vulnérabilités recensées**")
+            tableau(scan.head(8))
+
+    elif page == "Tableau de bord":
+        choix = st.multiselect("Filtrer par gravité", ORDRE, default=ORDRE)
+        g, d = st.columns(2)
+        with g.container(border=True):
+            st.markdown("**Nombre par gravité**")
+            tracer(barres(scan, choix))
+        with d.container(border=True):
+            st.markdown("**Part de chaque gravité**")
+            n = scan[scan["Gravité"].isin(choix)].groupby("Gravité").size().reset_index(name="Nombre")
+            fig = px.pie(n, names="Gravité", values="Nombre", hole=0.55, color="Gravité",
+                         color_discrete_map=COULEURS, template="plotly_white")
+            fig.update_layout(margin=dict(l=0, r=0, t=10, b=0), height=300)
+            tracer(fig)
+
+    elif page == "Priorisation (ML)":
+        st.caption("Score global = probabilité de rester non corrigée (Random Forest) × gravité. "
+                   "Résultats préliminaires, modèle entraîné sur le scan du T2 2026.")
+        k = st.slider("Nombre de vulnérabilités affichées", 5, 20, 10)
+        top = classement.head(k)
+        with st.container(border=True):
+            fig = px.bar(top, x="score_global", y="Name", color="Risk", orientation="h",
+                         color_discrete_map=COUL_RISK, template="plotly_white")
+            fig.update_layout(yaxis=dict(autorange="reversed"), yaxis_title="", height=420,
+                              margin=dict(l=0, r=0, t=10, b=0))
+            tracer(fig)
+        if user["role"] in ("RSSI", "Analyste"):
+            with st.container(border=True):
+                tableau(top)
+
+    elif page == "Détail des vulnérabilités":
+        choix = st.multiselect("Gravité", ORDRE, default=ORDRE)
+        d = scan[scan["Gravité"].isin(choix)]
+        with st.container(border=True):
+            tableau(d)
+        st.download_button("Télécharger (CSV)", d.to_csv(index=False).encode("utf-8-sig"),
+                           "vulnerabilites.csv", "text/csv")
+
+    else:
+        with st.container(border=True):
+            st.write("Plateforme décisionnelle de suivi des vulnérabilités : scans Nessus, ETL Python, "
+                     "entrepôt PostgreSQL, tableaux de bord Power BI et priorisation par Random Forest.")
+            st.warning("Version de démonstration reposant sur des données anonymisées. Les résultats "
+                       "du modèle sont préliminaires (échantillon de 557 vulnérabilités).")
+            st.write("Profils : **Direction** (vue synthétique), **RSSI** et **Analyste** (accès au détail).")
+
+
+st.markdown(CSS, unsafe_allow_html=True)
+if "user" not in st.session_state:
+    page_connexion()
+else:
+    application(st.session_state["user"])
