@@ -6,7 +6,9 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-st.set_page_config(page_title="Priorisation des vulnérabilités", page_icon="🛡️", layout="wide", initial_sidebar_state="collapsed")
+import assistant
+
+st.set_page_config(page_title="Priorisation des vulnérabilités", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
 
 ORDRE = ["Critique", "Haut", "Moyen", "Faible"]
 COULEURS = {"Critique": "#f5365c", "Haut": "#fb6340", "Moyen": "#ffd600", "Faible": "#2dce89"}
@@ -16,10 +18,11 @@ PAGES = {
     "Accueil": TOUS,
     "Tableau de bord": TOUS,
     "Priorisation (ML)": TOUS,
+    "Assistant IA": TOUS,
     "Détail des vulnérabilités": ("RSSI", "Analyste"),
     "À propos": TOUS,
 }
-ICONES = {"Accueil": "🏠", "Tableau de bord": "📊", "Priorisation (ML)": "🎯",
+ICONES = {"Accueil": "🏠", "Tableau de bord": "📊", "Priorisation (ML)": "🎯", "Assistant IA": "🤖",
           "Détail des vulnérabilités": "📋", "À propos": "ℹ️"}
 LABELS = {"Accueil": "Accueil", "Tableau de bord": "Tableau de bord", "Priorisation (ML)": "Priorisation",
           "Détail des vulnérabilités": "Détail", "À propos": "À propos"}
@@ -31,11 +34,10 @@ CSS = """
 .stApp{background:#f4f5f7}
 [data-testid="stHeader"]{background:transparent}
 .block-container{padding-top:2rem}
-.st-key-navbar{background:#fff;border-radius:.5rem;padding:.4rem .8rem;margin-bottom:1rem;
-  box-shadow:0 0 2rem rgba(136,152,170,.15)}
-.st-key-navbar button{width:100%;border:0;background:transparent;color:#525f7f;font-weight:600;
-  box-shadow:none;white-space:nowrap}
-.st-key-navbar button[kind="primary"],.st-key-navbar [data-testid="stBaseButton-primary"]
+[data-testid="stSidebar"]{background:#fff;box-shadow:0 0 2rem rgba(136,152,170,.15)}
+[data-testid="stSidebar"] button{width:100%;justify-content:flex-start;border:0;background:transparent;
+  color:#525f7f;font-weight:600;box-shadow:none}
+[data-testid="stSidebar"] button[kind="primary"],[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]
   {background:#f6f9fc;color:#5e72e4}
 [data-testid="stVerticalBlockBorderWrapper"]{background:#fff;border:0;border-radius:.5rem;
   box-shadow:0 0 2rem rgba(136,152,170,.15)}
@@ -149,24 +151,19 @@ def application(user):
     compte = scan["Gravité"].value_counts()
     st.session_state.setdefault("page", "Accueil")
 
-    try:
-        nav = st.container(key="navbar")
-    except TypeError:
-        nav = st.container()
-    with nav:
-        dispo = [p for p in PAGES if user["role"] in PAGES[p]]
-        cols = st.columns([1.5] + [1] * len(dispo) + [1])
-        cols[0].markdown('<div class="logo">🛡️ Priorisation</div>', unsafe_allow_html=True)
-        for col, p in zip(cols[1:], dispo):
+    st.sidebar.markdown('<div class="logo">🛡️ Priorisation<br>des vulnérabilités</div>', unsafe_allow_html=True)
+    for p, ic in ICONES.items():
+        if user["role"] in PAGES[p]:
             actif = st.session_state["page"] == p
-            if col.button(f"{ICONES[p]} {LABELS[p]}", key=f"m_{p}", type="primary" if actif else "secondary"):
+            if st.sidebar.button(f"{ic}  {p}", key=f"m_{p}", type="primary" if actif else "secondary"):
                 st.session_state["page"] = p
                 st.rerun()
-        if cols[-1].button("🚪 Quitter", key="deconnexion"):
-            st.session_state.clear()
-            st.rerun()
     page = st.session_state["page"]
-    st.caption(f"Connecté : {user['nom']} ({user['role']})")
+    st.sidebar.divider()
+    st.sidebar.caption(f"Connecté : {user['nom']} ({user['role']})")
+    if st.sidebar.button("🚪  Se déconnecter", key="deconnexion"):
+        st.session_state.clear()
+        st.rerun()
 
     st.markdown(f'<h3 class="titre">{page}</h3>', unsafe_allow_html=True)
 
@@ -223,6 +220,23 @@ def application(user):
             tableau(d)
         st.download_button("Télécharger (CSV)", d.to_csv(index=False).encode("utf-8-sig"),
                            "vulnerabilites.csv", "text/csv")
+
+    elif page == "Assistant IA":
+        st.caption(assistant.mode_actif() + ". Les réponses s'appuient sur les données du scan et sur une base documentaire.")
+        historique = st.session_state.setdefault("chat", [])
+        for m in historique:
+            with st.chat_message(m["role"]):
+                st.markdown(m["content"])
+        question = st.chat_input("Posez une question sur les vulnérabilités...")
+        if question:
+            historique.append({"role": "user", "content": question})
+            with st.chat_message("user"):
+                st.markdown(question)
+            with st.chat_message("assistant"):
+                with st.spinner("Analyse en cours..."):
+                    rep = assistant.repondre(question, user["role"], scan, classement)
+                st.markdown(rep)
+            historique.append({"role": "assistant", "content": rep})
 
     else:
         with st.container(border=True):

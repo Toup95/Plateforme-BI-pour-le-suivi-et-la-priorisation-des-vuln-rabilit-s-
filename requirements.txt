@@ -5,3 +5,4 @@ psycopg2-binary
 plotly
 scikit-learn
 openpyxl
+requests
